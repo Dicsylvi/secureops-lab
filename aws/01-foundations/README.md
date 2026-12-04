@@ -152,3 +152,59 @@ No EC2 instances, NAT gateways, or load balancers were provisioned.
 - Remote Terraform state management
 
 The VPC will be retained for the next networking lab.
+
+## VPC Subnet Design and Routing
+
+Extended the VPC across two Availability Zones in `us-east-2` using Terraform-managed subnets, route tables, subnet associations, and an Internet Gateway.
+
+### Subnet Allocation
+
+| Subnet | Availability Zone | CIDR |
+|---|---|---|
+| Public A | us-east-2a | `10.20.1.0/24` |
+| Public B | us-east-2b | `10.20.2.0/24` |
+| Private A | us-east-2a | `10.20.11.0/24` |
+| Private B | us-east-2b | `10.20.12.0/24` |
+
+Automatic public IPv4 assignment is disabled on all four subnets.
+
+### Route Table Configuration
+
+Created separate public and private route tables with explicit subnet associations.
+
+**Public route table**
+
+- `10.20.0.0/16 → local`
+- `0.0.0.0/0 → igw-00c1dccc26a66224a`
+
+**Private route table**
+
+- `10.20.0.0/16 → local`
+
+The Internet Gateway is attached to the VPC. The private route table has no default internet route.
+
+### Deployment Validation
+
+Verified the configuration using AWS CLI:
+
+- Confirmed all four subnets are available and assigned to the intended Availability Zones
+- Verified subnet CIDR allocation and automatic public IPv4 assignment settings
+- Confirmed explicit route table associations for public and private subnets
+- Verified the Internet Gateway attachment is available
+- Confirmed the public default route is active
+- Confirmed the private route table contains only the local VPC route
+- Ran `terraform plan` after deployment; no configuration drift was detected
+
+### Security Considerations
+
+The current configuration separates public and private subnet routing.
+
+The public subnets have an internet gateway route, but no public-facing workloads have been deployed.
+
+The private subnets have no direct internet default route. Internal VPC routing remains available, subject to security groups and network ACLs.
+
+Security group policy, workload-level connectivity tests, and traffic filtering validation are not included in this stage.
+
+### Next Steps
+
+Implement security groups with explicit ingress and egress rules. Validate network exposure and access paths before deploying application workloads.
