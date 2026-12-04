@@ -288,4 +288,3 @@ A post-deployment `terraform plan` reported no configuration drift.
 ### Limitations
 
 The security groups are not attached to running workloads. Rule configuration has been verified through the AWS API, but network connectivity and traffic enforcement have not been tested.
-
