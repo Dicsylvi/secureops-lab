@@ -257,3 +257,35 @@ The security group currently has no attached workloads.
 AWS API verification confirms the configured rule set. Network traffic enforcement has not been tested.
 
 Future work will introduce workload-specific security groups, restricted ingress and egress rules, and connectivity validation.
+
+## Workload Security Group Policy
+
+Configured application and database security groups using Terraform with dedicated ingress and egress rule resources.
+
+### Access Policy
+
+| Source | Destination | Protocol | Port |
+|---|---|---|---|
+| Application SG | Database SG | TCP | 5432 |
+
+The application security group permits outbound PostgreSQL traffic to the database security group. The database security group permits inbound PostgreSQL traffic only from the application security group.
+
+Security group references are used instead of CIDR-based rules to scope access to network interfaces associated with the specified security groups.
+
+### Deployment Validation
+
+Verified the deployed rules using `aws ec2 describe-security-group-rules`.
+
+AWS returned exactly two rules:
+
+- Application egress: TCP 5432, destination database SG
+- Database ingress: TCP 5432, source application SG
+
+No unrestricted ingress or egress rules were returned.
+
+A post-deployment `terraform plan` reported no configuration drift.
+
+### Limitations
+
+The security groups are not attached to running workloads. Rule configuration has been verified through the AWS API, but network connectivity and traffic enforcement have not been tested.
+
