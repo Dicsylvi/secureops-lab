@@ -49,3 +49,24 @@ jobs:
           ast.parse(script.read_text())
           print("PASS: Python syntax validation")
           PY
+
+
+      - name: Trivy IaC security report
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: aws/01-foundations
+          scanners: misconfig
+          format: table
+          severity: LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: '0'
+
+      - name: Enforce HIGH and CRITICAL security findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: aws/01-foundations
+          scanners: misconfig
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
