@@ -325,3 +325,33 @@ The negative test modified only the expected policy in a temporary script. No AW
 The validation script uses security group IDs from the current deployment. Future improvements will retrieve resource IDs dynamically.
 
 Validation is currently executed manually. CI/CD integration and runtime network connectivity testing remain planned.
+
+## Terraform Output-Based Security Group Validation
+
+Updated the security group policy validator to retrieve resource identifiers dynamically from Terraform outputs instead of using hardcoded AWS security group IDs.
+
+### Implementation
+
+Added three Terraform outputs in `outputs.tf`:
+
+- `app_security_group_id`
+- `db_security_group_id`
+- `isolated_security_group_id`
+
+Refactored `tests/validate_sg_policy.py` to execute `terraform output -json` and retrieve the security group identifiers before querying AWS.
+
+The validator uses these identifiers to compare deployed security group rules against the expected application-to-database policy.
+
+### Validation Results
+
+Executed the refactored validator against the deployed AWS environment.
+
+All four policy checks passed with exit code `0`.
+
+A subsequent `terraform plan` reported no infrastructure changes.
+
+### Current Limitations
+
+The validator requires access to the Terraform state, AWS CLI, and valid AWS credentials.
+
+AWS region and CLI profile remain configured in the script. CI/CD execution and runtime connectivity testing have not yet been implemented.
