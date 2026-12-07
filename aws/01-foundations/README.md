@@ -355,3 +355,39 @@ A subsequent `terraform plan` reported no infrastructure changes.
 The validator requires access to the Terraform state, AWS CLI, and valid AWS credentials.
 
 AWS region and CLI profile remain configured in the script. CI/CD execution and runtime connectivity testing have not yet been implemented.
+
+## CI/CD Infrastructure Security Scanning
+
+Integrated Trivy Terraform misconfiguration scanning into `.github/workflows/terraform-validate.yml`.
+
+The GitHub Actions workflow runs two security checks:
+
+- **Security report:** Scans for LOW, MEDIUM, HIGH, and CRITICAL misconfigurations without failing the workflow based on findings.
+- **Security gate:** Returns a failure when HIGH or CRITICAL misconfigurations are detected.
+
+The Trivy GitHub Action is pinned to a full commit SHA. The workflow does not require AWS credentials or modify deployed infrastructure.
+
+### Validation Results
+
+GitHub Actions workflow run #2 completed successfully for commit `3d99e32`.
+
+The security report identified one MEDIUM finding:
+
+- **AWS-0178:** VPC Flow Logs not enabled
+- **Affected resource:** `aws_vpc.secureops`
+- **File:** `aws/01-foundations/main.tf`
+- **Status:** Open
+
+The HIGH/CRITICAL enforcement step reported zero findings and passed.
+
+### Remediation Plan
+
+Evaluate VPC Flow Logs configuration, log destination, retention, and associated AWS costs before enabling the control.
+
+The finding remains open and has not been suppressed.
+
+### Validation Scope
+
+Trivy scans Terraform source configuration. It does not validate live AWS resource configuration or runtime network connectivity.
+
+Live security group policy validation remains available through `tests/validate_sg_policy.py` and is not yet part of GitHub Actions.
