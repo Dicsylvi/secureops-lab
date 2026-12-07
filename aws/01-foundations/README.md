@@ -288,3 +288,40 @@ A post-deployment `terraform plan` reported no configuration drift.
 ### Limitations
 
 The security groups are not attached to running workloads. Rule configuration has been verified through the AWS API, but network connectivity and traffic enforcement have not been tested.
+
+## Automated Security Group Policy Validation
+
+Implemented `tests/validate_sg_policy.py` to validate deployed AWS security group rules against an expected policy.
+
+The script queries AWS using `describe-security-group-rules` and compares the returned permissions against the defined application, database, and isolated security group rules.
+
+### Validation Coverage
+
+- Application egress restricted to database TCP 5432
+- Database ingress restricted to application TCP 5432
+- Isolated security group has no rules
+- Unexpected or missing security group rules detected
+
+### Test Results
+
+**Positive validation**
+
+Executed the validator against the deployed AWS security groups.
+
+Result: All four policy checks passed. Exit code `0`.
+
+**Negative validation**
+
+Created a temporary copy of the validator and changed the expected application egress port from TCP 5432 to TCP 3306.
+
+The validator reported the missing TCP 3306 rule and unexpected TCP 5432 rule.
+
+Result: Policy mismatch detected. Exit code `1`.
+
+The negative test modified only the expected policy in a temporary script. No AWS security group rules were changed.
+
+### Limitations
+
+The validation script uses security group IDs from the current deployment. Future improvements will retrieve resource IDs dynamically.
+
+Validation is currently executed manually. CI/CD integration and runtime network connectivity testing remain planned.
