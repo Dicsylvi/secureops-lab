@@ -437,3 +437,40 @@ This decision will be reviewed if the lab's logging or compliance requirements c
 ### Cost Controls
 
 Seven-day log retention limits stored log history. Log delivery and ingestion remain usage-based and are not capped by the retention setting.
+
+## VPC Flow Logs — Runtime Validation
+
+Deployed a temporary Amazon Linux 2023 EC2 instance in the private subnet to investigate VPC Flow Logs delivery and security group enforcement.
+
+### Test Configuration
+
+- Instance type: `t3a.micro`
+- Subnet: `secureops-private-a`
+- Private IP: `10.20.11.39`
+- Public IPv4: None
+- Security group: `secureops-isolated-sg`
+- Root storage: 8 GiB encrypted gp3, configured for deletion on termination
+
+The instance was configured to attempt outbound UDP traffic to `10.20.12.250:9999`.
+
+### Validation Results
+
+- AWS reported the VPC Flow Log as `ACTIVE` with delivery status `SUCCESS`.
+- CloudWatch created log stream `eni-00c2ee4c7631c6bc0-all`.
+- A `NODATA` record was delivered, confirming delivery of Flow Logs status data.
+- No matching `REJECT` record was found.
+- EC2 console output showed cloud-init entering its final stage and subsequently receiving SIGTERM during shutdown.
+
+**Outcome:** Flow Log delivery was verified. Packet-level traffic reporting and security group rejection were not demonstrated.
+
+### Resource Cleanup
+
+The temporary EC2 instance `i-0dc509bd0779bb047` was terminated through Terraform.
+
+AWS confirmed that root EBS volume `vol-0c3b818462a82a6db` no longer exists.
+
+A subsequent `terraform plan` reported no infrastructure drift.
+
+### Follow-up
+
+A future connectivity test should capture explicit startup-script execution evidence and allow sufficient time for CloudWatch Flow Log aggregation and delivery before shutting down the test workload.
