@@ -474,3 +474,60 @@ A subsequent `terraform plan` reported no infrastructure drift.
 ### Follow-up
 
 A future connectivity test should capture explicit startup-script execution evidence and allow sufficient time for CloudWatch Flow Log aggregation and delivery before shutting down the test workload.
+
+## Terraform Remote State Security
+
+### S3 Backend Configuration
+
+Migrated Terraform state from the local backend to Amazon S3 in `us-east-2`.
+
+The backend uses:
+
+- **Bucket:** `secureops-lab-tfstate-330986845167`
+- **State key:** `aws/01-foundations/terraform.tfstate`
+- **Encryption:** SSE-S3 (`AES256`)
+- **Bucket versioning:** Enabled
+- **Public access:** All four S3 Block Public Access settings enabled
+- **Transport security:** Bucket policy denies insecure HTTP requests from non-AWS-service principals
+- **State locking:** Native S3 locking configured using `use_lockfile = true`
+
+The S3 bucket was created through the AWS Console. Its security configuration and bucket policy were verified through the AWS CLI.
+
+### Access and Locking Validation
+
+Validated S3 `PutObject`, `GetObject`, and `DeleteObject` operations using temporary test objects.
+
+SHA-256 comparison confirmed that the downloaded validation object matched the uploaded file.
+
+Verified S3 conditional object creation using `If-None-Match: *`. A second conditional upload to the same key returned `PreconditionFailed`, demonstrating conflict prevention.
+
+Temporary validation object versions were permanently deleted.
+
+### State Migration
+
+Created a local recovery backup before migration and verified its SHA-256 hash against the original state file.
+
+Executed `terraform init -migrate-state` and confirmed successful S3 backend initialization.
+
+Post-migration verification confirmed:
+
+- Remote state object exists in S3 with SSE-S3 encryption and versioning
+- Terraform retrieved all 25 original state addresses, comprising 22 managed resources and 3 data sources
+- A live `terraform plan` reported no infrastructure changes
+- No active `.tflock` object remained after the plan
+
+### IAM Authorization Investigation
+
+The active role had the AWS-managed `AdministratorAccess` policy, no permissions boundary, and no inline policies.
+
+IAM policy simulation reported explicit denies for S3 administrative operations. However, actual S3 bucket creation and configuration succeeded.
+
+The precise cause of the simulation discrepancy was not established.
+
+### Remaining Security Improvements
+
+- Establish and validate a dedicated least-privilege IAM identity or role for Terraform state access
+- Verify recovery procedures using S3 object versions
+- Review retention and lifecycle management for historical state and lockfile versions
+- Verify concurrent Terraform operations are prevented by native state locking
+- Evaluate whether the S3 bucket's security configuration should be managed through a separate Terraform root module
