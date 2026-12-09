@@ -70,3 +70,32 @@ jobs:
           format: table
           severity: HIGH,CRITICAL
           exit-code: '1'
+
+  live-security-validation:
+    name: Validate Live AWS Security Groups
+    runs-on: ubuntu-latest
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials through OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::330986845167:role/secureops-github-ci-sg-validator
+          aws-region: us-east-2
+          role-session-name: SecureOpsGitHubCI
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Validate deployed security group policy
+        run: python3 aws/01-foundations/tests/validate_sg_policy.py
