@@ -11,7 +11,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:Dicsylvi/secureops-lab:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:Dicsylvi@54989478/secureops-lab@1479497800:ref:refs/heads/main"
         }
       }
     }
