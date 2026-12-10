@@ -57,7 +57,7 @@ flowchart TB
 | 03 | [Isolated security group](docs/lab-03-isolated-sg.md) | ✅ Verified | Default-deny network controls, AWS API validation |
 | 04 | [Application/database security groups](docs/lab-04-app-db-sg.md) | ✅ Verified | Least-privilege network access, SG-to-SG rules |
 | 05 | [Security group policy checks](docs/lab-05-sg-policy-validation.md) | ✅ Verified | Automated security validation, positive/negative tests |
-| 06 | [Dynamic security group identification](docs/lab-06-dynamic-sg-discovery.md) | ✅ Verified | Terraform outputs, validation script refactoring |
+| 06 | [Dynamic security group identification](docs/lab-06-dynamic-sg-discovery.md) | ✅ Verified (superseded by Lab 12) | Terraform outputs, validation script refactoring |
 | 07 | [Trivy IaC scanning](docs/lab-07-trivy-ci.md) | ✅ Verified | CI/CD security scanning, policy-as-code quality gate |
 | 08 | [VPC Flow Logs](docs/lab-08-vpc-flow-logs.md) | ✅ Verified | CloudWatch observability, IAM trust conditions, cost-aware retention |
 | 09 | [Flow Logs runtime test](docs/lab-09-flow-logs-runtime-test.md) | ⚠️ Verified with limitations | Runtime troubleshooting, evidence assessment, resource cleanup |
@@ -66,7 +66,7 @@ flowchart TB
 | 12 | [GitHub OIDC validation](docs/lab-12-github-oidc.md) | ✅ Verified | OIDC federation, short-lived credentials, CI/CD supply-chain controls |
 | 13 | [State access IAM](docs/lab-13-state-access-iam.md) | ⚠️ Verified with limitations | IAM least privilege, STS role assumption, access-denial testing |
 
-**CI evidence:** GitHub Actions Terraform Validation [run #11](https://github.com/Dicsylvi/secureops-lab/actions) passed both AWS Foundations and Live AWS Security Groups checks for commit `1344761`.
+**CI evidence:** GitHub Actions Terraform Validation [run #11](https://github.com/Dicsylvi/secureops-lab/actions/runs/48657175670) passed both AWS Foundations and Live AWS Security Groups checks for commit `1344761`.
 
 ## Repository structure
 
