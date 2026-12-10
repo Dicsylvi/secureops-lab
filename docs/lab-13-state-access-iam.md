@@ -1,7 +1,5 @@
 # Lab 13 — Terraform State IAM Least Privilege
 
-> **Documentation scope:** Verified AWS CLI results from the follow-up IAM session; this report supplements the attached README, which ends before these tests.
-
 ## Scope
 
 Implemented a dedicated `secureops-terraform-state-role` trusted to be assumed by the existing AWS role at path `/managed/AccountFullAccessRole`. Attached inline `SecureOpsTerraformStateAccess` policy restricted to the specified Terraform state key and its `.tflock` key. This is **not** the GitHub OIDC role.
@@ -32,8 +30,5 @@ Implemented a dedicated `secureops-terraform-state-role` trusted to be assumed b
 - Tests validated individual IAM and S3 API operations; **Terraform itself has not been run using this restricted role**.
 - State object deletion was **not** tested by sending a destructive delete request. Its deletion restriction is supported by the reviewed IAM policy, not a live negative delete attempt.
 - Do not run Terraform while a test lockfile exists. The test lockfile was removed, with the historical latest entry a delete marker.
-- Terraform was not executed using the restricted state-access role.
-- Backend authentication was subsequently made portable by removing
-  the hardcoded AWS CLI profile. The existing S3 state location
-  and security settings were preserved.
+- Backend authentication was subsequently made portable by removing the hardcoded AWS CLI profile. The existing S3 state location and security settings were preserved.
 - Future verification: recovery from versioned state, lifecycle rules, and end-to-end restricted-role Terraform workflow.

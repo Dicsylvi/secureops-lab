@@ -1,7 +1,5 @@
 # Lab 04 — Application and Database Security Groups
 
-> **Documentation scope:** Historical implementation and verification evidence from the original AWS foundations README.
-
 ## Workload Security Group Policy
 
 Configured application and database security groups using Terraform with dedicated ingress and egress rule resources.
@@ -24,9 +22,9 @@ Verified the deployed rules using `aws ec2 describe-security-group-rules`.
 
 AWS returned exactly two rules:
 
-\- Application egress: TCP 5432, destination database SG
+- Application egress: TCP 5432, destination database SG
 
-\- Database ingress: TCP 5432, source application SG
+- Database ingress: TCP 5432, source application SG
 
 No unrestricted ingress or egress rules were returned.
 

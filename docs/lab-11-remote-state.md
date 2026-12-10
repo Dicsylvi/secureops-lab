@@ -12,13 +12,13 @@ Executed `terraform init -migrate-state` and confirmed successful S3 backend ini
 
 Post-migration verification confirmed:
 
-\- Remote state object exists in S3 with SSE-S3 encryption and versioning
+- Remote state object exists in S3 with SSE-S3 encryption and versioning
 
-\- Terraform retrieved all 25 original state addresses, comprising 22 managed resources and 3 data sources
+- Terraform retrieved all 25 original state addresses, comprising 22 managed resources and 3 data sources
 
-\- A live `terraform plan` reported no infrastructure changes
+- A live `terraform plan` reported no infrastructure changes
 
-\- No active `.tflock` object remained after the plan
+- No active `.tflock` object remained after the plan
 
 ### IAM Authorization Investigation
 
@@ -42,12 +42,12 @@ restrictions were preserved.
 
 ### Remaining Security Improvements
 
-\- Dedicated least-privilege IAM state-access role: **subsequently implemented and API-tested** (see Lab 13)
+- Dedicated least-privilege IAM state-access role: **subsequently implemented and API-tested** (see Lab 13)
 
-\- Verify recovery procedures using S3 object versions
+- Verify recovery procedures using S3 object versions
 
-\- Review retention and lifecycle management for historical state and lockfile versions
+- Review retention and lifecycle management for historical state and lockfile versions
 
-\- Verify concurrent Terraform operations are prevented by native state locking
+- Verify concurrent Terraform operations are prevented by native state locking
 
-\- Evaluate whether the S3 bucket's security configuration should be managed through a separate Terraform root module
+- Evaluate whether the S3 bucket's security configuration should be managed through a separate Terraform root module

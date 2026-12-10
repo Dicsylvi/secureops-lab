@@ -1,7 +1,5 @@
 # Lab 01 — VPC Provisioning and AWS Authorization
 
-> **Documentation scope:** The pending-work items below describe the **initial milestone**, not current project status.
-
 ## Overview
 
 Provisioned an AWS VPC using Terraform in `us-east-2`. The lab covers infrastructure provisioning, AWS Organizations SCP enforcement, AWS CLI validation, and Terraform state management.
@@ -30,13 +28,13 @@ The initial deployment was blocked by an SCP in `us-east-1`. After investigating
 
 Resource tags:
 
-\- `Project: SecureOps-Lab`
+- `Project: SecureOps-Lab`
 
-\- `Environment: Lab`
+- `Environment: Lab`
 
-\- `ManagedBy: Terraform`
+- `ManagedBy: Terraform`
 
-\- `Name: secureops-lab-vpc`
+- `Name: secureops-lab-vpc`
 
 ## Terraform Deployment
 
@@ -176,45 +174,35 @@ Terraform detected no configuration drift during the post-deployment plan.
 
 ## Security Controls and Operational Considerations
 
-\- Used temporary AWS credentials through the `secureops-lab` profile.
+- Used temporary AWS credentials through the `secureops-lab` profile.
 
-\- Kept AWS credentials out of Terraform configuration files.
+- Kept AWS credentials out of Terraform configuration files.
 
-\- Excluded Terraform state and sensitive variable files from Git using `.gitignore`.
+- Excluded Terraform state and sensitive variable files from Git using `.gitignore`.
 
-\- Committed `.terraform.lock.hcl` to retain provider version selections.
+- Committed `.terraform.lock.hcl` to retain provider version selections.
 
-\- Applied standard resource tags for identification and management.
+- Applied standard resource tags for identification and management.
 
-\- Reviewed Terraform execution plans before deployment.
+- Reviewed Terraform execution plans before deployment.
 
-\- Retained the AWS project's existing spending controls.
+- Retained the AWS project's existing spending controls.
 
 At this initial VPC checkpoint, Terraform state was stored locally. It was subsequently migrated to an encrypted, versioned S3 backend with native locking (see Lab 11).
 
 No EC2 instances, NAT gateways, or load balancers were provisioned.
 
-## Current Scope and Next Steps
+## Milestone progression
 
-**Completed:** VPC provisioning, AWS CLI validation, SCP troubleshooting, and Terraform drift verification.
-
-**Pending at this initial checkpoint (subsequently addressed in later lab reports):**
-
-\- Public and private subnet configuration
-
-\- Route tables and route associations
-
-\- Internet gateway configuration
-
-\- Security group ingress and egress controls
-
-\- Network exposure validation
-
-\- CI/CD deployment validation
-
-\- Remote Terraform state management
-
-The VPC will be retained for the next networking lab.
+The initial VPC deployment was extended through
+[network routing](lab-02-subnets-routing.md),
+[isolated security groups](lab-03-isolated-sg.md),
+[application/database access controls](lab-04-app-db-sg.md),
+[security policy validation](lab-05-sg-policy-validation.md),
+[CI security scanning](lab-07-trivy-ci.md),
+[VPC Flow Logs](lab-08-vpc-flow-logs.md),
+[S3 backend hardening](lab-10-s3-backend-hardening.md),
+and [remote state migration](lab-11-remote-state.md).
 
 ## Configuration Portability Hardening
 

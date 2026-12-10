@@ -1,7 +1,5 @@
 # Lab 05 — Security Group Policy Validation
 
-> **Documentation scope:** Historical implementation and verification evidence from the original AWS foundations README.
-
 ## Automated Security Group Policy Validation
 
 Implemented `tests/validate_sg_policy.py` to validate deployed AWS security group rules against an expected policy.
@@ -10,13 +8,13 @@ The script queries AWS using `describe-security-group-rules` and compares the re
 
 ### Validation Coverage
 
-\- Application egress restricted to database TCP 5432
+- Application egress restricted to database TCP 5432
 
-\- Database ingress restricted to application TCP 5432
+- Database ingress restricted to application TCP 5432
 
-\- Isolated security group has no rules
+- Isolated security group has no rules
 
-\- Unexpected or missing security group rules detected
+- Unexpected or missing security group rules detected
 
 ### Test Results
 

@@ -8,31 +8,31 @@ Deployed a temporary Amazon Linux 2023 EC2 instance in the private subnet to inv
 
 ### Test Configuration
 
-\- Instance type: `t3a.micro`
+- Instance type: `t3a.micro`
 
-\- Subnet: `secureops-private-a`
+- Subnet: `secureops-private-a`
 
-\- Private IP: `10.20.11.39`
+- Private IP: `10.20.11.39`
 
-\- Public IPv4: None
+- Public IPv4: None
 
-\- Security group: `secureops-isolated-sg`
+- Security group: `secureops-isolated-sg`
 
-\- Root storage: 8 GiB encrypted gp3, configured for deletion on termination
+- Root storage: 8 GiB encrypted gp3, configured for deletion on termination
 
 The instance was configured to attempt outbound UDP traffic to `10.20.12.250:9999`.
 
 ### Validation Results
 
-\- AWS reported the VPC Flow Log as `ACTIVE` with delivery status `SUCCESS`.
+- AWS reported the VPC Flow Log as `ACTIVE` with delivery status `SUCCESS`.
 
-\- CloudWatch created log stream `<FLOW_LOG_STREAM_NAME>`.
+- CloudWatch created log stream `<FLOW_LOG_STREAM_NAME>`.
 
-\- A `NODATA` record was delivered, confirming delivery of Flow Logs status data.
+- A `NODATA` record was delivered, confirming delivery of Flow Logs status data.
 
-\- No matching `REJECT` record was found.
+- No matching `REJECT` record was found.
 
-\- EC2 console output showed cloud-init entering its final stage and subsequently receiving SIGTERM during shutdown.
+- EC2 console output showed cloud-init entering its final stage and subsequently receiving SIGTERM during shutdown.
 
 **Outcome:** Flow Log delivery was verified. Packet-level traffic reporting and security group rejection were not demonstrated.
 

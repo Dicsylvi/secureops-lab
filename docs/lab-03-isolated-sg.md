@@ -1,7 +1,5 @@
 # Lab 03 — Isolated Security Group
 
-> **Documentation scope:** Historical implementation and verification evidence from the original AWS foundations README.
-
 ## Security Group Policy — Deny-All Baseline
 
 Created a Terraform-managed security group named `secureops-isolated-sg` in the SecureOps Lab VPC.

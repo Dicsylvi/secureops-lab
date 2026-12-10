@@ -10,19 +10,19 @@ Migrated Terraform state from the local backend to Amazon S3 in `us-east-2`.
 
 The backend uses:
 
-\- **Bucket:** `secureops-lab-tfstate-<ACCOUNT_ID>`
+- **Bucket:** `secureops-lab-tfstate-<ACCOUNT_ID>`
 
-\- **State key:** `aws/01-foundations/terraform.tfstate`
+- **State key:** `aws/01-foundations/terraform.tfstate`
 
-\- **Encryption:** SSE-S3 (`AES256`)
+- **Encryption:** SSE-S3 (`AES256`)
 
-\- **Bucket versioning:** Enabled
+- **Bucket versioning:** Enabled
 
-\- **Public access:** All four S3 Block Public Access settings enabled
+- **Public access:** All four S3 Block Public Access settings enabled
 
-\- **Transport security:** Bucket policy denies insecure HTTP requests from non-AWS-service principals
+- **Transport security:** Bucket policy denies insecure HTTP requests from non-AWS-service principals
 
-\- **State locking:** Native S3 locking configured using `use_lockfile = true`
+- **State locking:** Native S3 locking configured using `use_lockfile = true`
 
 The S3 bucket was created through the AWS Console. Its security configuration and bucket policy were verified through the AWS CLI.
 

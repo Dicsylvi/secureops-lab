@@ -1,7 +1,5 @@
 # Lab 02 — Subnets and Routing
 
-> **Documentation scope:** Historical implementation and verification evidence from the original AWS foundations README.
-
 ## VPC Subnet Design and Routing
 
 Extended the VPC across two Availability Zones in `us-east-2` using Terraform-managed subnets, route tables, subnet associations, and an Internet Gateway.
@@ -28,13 +26,13 @@ Created separate public and private route tables with explicit subnet associatio
 
 **Public route table**
 
-\- `10.20.0.0/16 → local`
+- `10.20.0.0/16 → local`
 
-\- `0.0.0.0/0 → <INTERNET_GATEWAY_ID>`
+- `0.0.0.0/0 → <INTERNET_GATEWAY_ID>`
 
 **Private route table**
 
-\- `10.20.0.0/16 → local`
+- `10.20.0.0/16 → local`
 
 The Internet Gateway is attached to the VPC. The private route table has no default internet route.
 
@@ -42,19 +40,19 @@ The Internet Gateway is attached to the VPC. The private route table has no defa
 
 Verified the configuration using AWS CLI:
 
-\- Confirmed all four subnets are available and assigned to the intended Availability Zones
+- Confirmed all four subnets are available and assigned to the intended Availability Zones
 
-\- Verified subnet CIDR allocation and automatic public IPv4 assignment settings
+- Verified subnet CIDR allocation and automatic public IPv4 assignment settings
 
-\- Confirmed explicit route table associations for public and private subnets
+- Confirmed explicit route table associations for public and private subnets
 
-\- Verified the Internet Gateway attachment is available
+- Verified the Internet Gateway attachment is available
 
-\- Confirmed the public default route is active
+- Confirmed the public default route is active
 
-\- Confirmed the private route table contains only the local VPC route
+- Confirmed the private route table contains only the local VPC route
 
-\- Ran `terraform plan` after deployment; no configuration drift was detected
+- Ran `terraform plan` after deployment; no configuration drift was detected
 
 ### Security Considerations
 

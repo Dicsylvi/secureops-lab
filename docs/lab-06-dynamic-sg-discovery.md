@@ -10,11 +10,11 @@ Updated the security group policy validator to retrieve resource identifiers dyn
 
 Added three Terraform outputs in `outputs.tf`:
 
-\- `app_security_group_id`
+- `app_security_group_id`
 
-\- `db_security_group_id`
+- `db_security_group_id`
 
-\- `isolated_security_group_id`
+- `isolated_security_group_id`
 
 Refactored `tests/validate_sg_policy.py` to execute `terraform output -json` and retrieve the security group identifiers before querying AWS.
 

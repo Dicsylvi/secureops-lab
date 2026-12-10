@@ -1,24 +1,22 @@
 # Lab 12 — GitHub OIDC and Live Security Validation
 
-> **Documentation scope:** Historical implementation and verification evidence from the original AWS foundations README.
-
 ## Automated AWS Security Group Validation with GitHub OIDC
 
 Implemented GitHub Actions authentication to AWS using OpenID Connect (OIDC) and a dedicated IAM role, `secureops-github-ci-sg-validator`.
 
 ### IAM Security Controls
 
-\- Registered GitHub Actions as an AWS IAM OIDC identity provider.
+- Registered GitHub Actions as an AWS IAM OIDC identity provider.
 
-\- Restricted role assumption to the SecureOps Lab repository's verified immutable identity and the `main` branch.
+- Restricted role assumption to the SecureOps Lab repository's verified immutable identity and the `main` branch.
 
-\- Restricted the OIDC token audience to `sts.amazonaws.com`.
+- Restricted the OIDC token audience to `sts.amazonaws.com`.
 
-\- Granted the CI role only `ec2:DescribeSecurityGroups` and `ec2:DescribeSecurityGroupRules`.
+- Granted the CI role only `ec2:DescribeSecurityGroups` and `ec2:DescribeSecurityGroupRules`.
 
-\- Kept the CI role separate from the existing infrastructure administration role.
+- Kept the CI role separate from the existing infrastructure administration role.
 
-\- No long-lived AWS access keys are required by the live-validation job.
+- No long-lived AWS access keys are required by the live-validation job.
 
 ### Automated Validation
 
@@ -26,25 +24,25 @@ Refactored `validate_sg_policy.py` to discover deployed security groups directly
 
 The validator checks:
 
-\- Application egress is restricted to database TCP port 5432.
+- Application egress is restricted to database TCP port 5432.
 
-\- Database ingress is restricted to the application security group on TCP port 5432.
+- Database ingress is restricted to the application security group on TCP port 5432.
 
-\- The isolated security group contains no rules.
+- The isolated security group contains no rules.
 
-\- No unexpected security-group rules are present.
+- No unexpected security-group rules are present.
 
 The script returns a nonzero exit code when the deployed policy differs from the expected configuration.
 
 ### Validation Evidence
 
-\- Local live AWS security-group validation passed.
+- Local live AWS security-group validation passed.
 
-\- A mocked unexpected SSH ingress rule was correctly rejected.
+- A mocked unexpected SSH ingress rule was correctly rejected.
 
-\- GitHub Actions successfully completed both the AWS Foundations validation job and the live security-group validation job.
+- GitHub Actions successfully completed both the AWS Foundations validation job and the live security-group validation job.
 
-\- The live-validation job is configured for pushes to `main`, while pull requests retain credential-free static checks.
+- The live-validation job is configured for pushes to `main`, while pull requests retain credential-free static checks.
 
 ### GitHub Actions Supply-Chain Hardening
 
@@ -52,17 +50,17 @@ Pinned all six GitHub Actions references to full 40-character commit
 SHAs, including checkout, Terraform setup, Trivy, and AWS credentials.
 
 Local validation confirmed all six references use SHA pinning.
-Execution of the updated workflow in GitHub Actions remains pending.
+GitHub Actions Terraform Validation run **#11** passed both jobs on commit `1344761` after the SHA-pinning changes (AWS Foundations: 33s; live security groups: 11s).
 
 ### Remaining Improvements
 
-\- Separate least-privilege Terraform state-access role: **subsequently implemented and API-tested** (see Lab 13).
+- Separate least-privilege Terraform state-access role: **subsequently implemented and API-tested** (see Lab 13).
 
-\- Validate explicit authorization denials for the CI role.
+- Validate explicit authorization denials for the CI role.
 
-\- Add automated negative tests to the CI pipeline.
+- Add automated negative tests to the CI pipeline.
 
-\- Assess protection of the `main` branch and deployment workflow governance.
+- Assess protection of the `main` branch and deployment workflow governance.
 
 ### Troubleshooting and Remediation
 
@@ -98,9 +96,9 @@ An earlier workflow review also identified a malformed action reference containi
 
 After updating the IAM trust policy and removing the temporary diagnostic step, GitHub Actions completed both jobs successfully:
 
-\- Terraform Validation / Validate AWS Foundations
+- Terraform Validation / Validate AWS Foundations
 
-\- Terraform Validation / Validate Live AWS Security Groups
+- Terraform Validation / Validate Live AWS Security Groups
 
 The successful live-validation job confirmed that the GitHub workflow could authenticate through OIDC and complete the deployed security-group validation using its dedicated read-only IAM role.
 

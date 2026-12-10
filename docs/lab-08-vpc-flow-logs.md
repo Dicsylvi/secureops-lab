@@ -1,26 +1,24 @@
 # Lab 08 — VPC Flow Logs Configuration
 
-> **Documentation scope:** Historical implementation and verification evidence from the original AWS foundations README.
-
 ## VPC Flow Logs — Security Finding Remediation
 
 Implemented VPC Flow Logs with CloudWatch Logs as the destination.
 
 ### Configuration
 
-\- Flow Log: `fl-00dbd0b765cced111`
+- Flow Log: `fl-00dbd0b765cced111`
 
-\- VPC: `secureops-lab-vpc`
+- VPC: `secureops-lab-vpc`
 
-\- Traffic type: `ALL`
+- Traffic type: `ALL`
 
-\- CloudWatch log group: `/secureops-lab/vpc/flow-logs`
+- CloudWatch log group: `/secureops-lab/vpc/flow-logs`
 
-\- Retention: 7 days
+- Retention: 7 days
 
-\- Delivery IAM role restricted using `aws:SourceAccount` and `aws:SourceArn`
+- Delivery IAM role restricted using `aws:SourceAccount` and `aws:SourceArn`
 
-\- Log-writing permissions scoped to the destination log group
+- Log-writing permissions scoped to the destination log group
 
 ### Deployment Validation
 
