@@ -13,7 +13,7 @@ resource "aws_vpc" "secureops" {
 resource "aws_subnet" "public_a" {
   vpc_id                  = aws_vpc.secureops.id
   cidr_block              = "10.20.1.0/24"
-  availability_zone       = "us-east-2a"
+  availability_zone       = var.availability_zones[0]
   map_public_ip_on_launch = false
 
   tags = {
@@ -26,7 +26,7 @@ resource "aws_subnet" "public_a" {
 resource "aws_subnet" "public_b" {
   vpc_id                  = aws_vpc.secureops.id
   cidr_block              = "10.20.2.0/24"
-  availability_zone       = "us-east-2b"
+  availability_zone       = var.availability_zones[1]
   map_public_ip_on_launch = false
 
   tags = {
@@ -39,7 +39,7 @@ resource "aws_subnet" "public_b" {
 resource "aws_subnet" "private_a" {
   vpc_id                  = aws_vpc.secureops.id
   cidr_block              = "10.20.11.0/24"
-  availability_zone       = "us-east-2a"
+  availability_zone       = var.availability_zones[0]
   map_public_ip_on_launch = false
 
   tags = {

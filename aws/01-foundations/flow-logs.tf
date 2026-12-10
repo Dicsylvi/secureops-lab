@@ -11,6 +11,7 @@ resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
 
 # Trust relationship for the VPC Flow Logs service
 data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
 
 data "aws_iam_policy_document" "flow_logs_assume_role" {
   statement {
@@ -31,7 +32,7 @@ data "aws_iam_policy_document" "flow_logs_assume_role" {
       test     = "ArnLike"
       variable = "aws:SourceArn"
       values = [
-        "arn:aws:ec2:us-east-2:${data.aws_caller_identity.current.account_id}:vpc-flow-log/*"
+        "arn:aws:ec2:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:vpc-flow-log/*"
       ]
     }
   }

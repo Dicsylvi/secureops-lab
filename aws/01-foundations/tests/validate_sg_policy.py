@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 
-REGION = "us-east-2"
+REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
 VPC_ID = "vpc-004e6b146aa5e3f14"
 PROJECT = "SecureOps-Lab"
 
@@ -22,9 +22,11 @@ def aws_json(*arguments):
     """Call AWS CLI using its standard credential chain."""
     command = [
         "aws", "ec2", *arguments,
-        "--region", REGION,
         "--output", "json",
     ]
+
+    if REGION:
+        command.extend(["--region", REGION])
 
     result = subprocess.run(
         command,
@@ -32,8 +34,8 @@ def aws_json(*arguments):
         text=True,
         check=True,
     )
-    return json.loads(result.stdout)
 
+    return json.loads(result.stdout)
 
 def get_security_group_ids():
     """Resolve each expected group uniquely within the lab VPC."""
