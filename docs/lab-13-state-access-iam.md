@@ -31,4 +31,28 @@ Implemented a dedicated `secureops-terraform-state-role` trusted to be assumed b
 - State object deletion was **not** tested by sending a destructive delete request. Its deletion restriction is supported by the reviewed IAM policy, not a live negative delete attempt.
 - Do not run Terraform while a test lockfile exists. The test lockfile was removed, with the historical latest entry a delete marker.
 - Backend authentication was subsequently made portable by removing the hardcoded AWS CLI profile. The existing S3 state location and security settings were preserved.
-- Future verification: recovery from versioned state, lifecycle rules, and end-to-end restricted-role Terraform workflow.
+- Future verification: recovery from versioned state and S3 lifecycle rules..
+
+## Terraform Backend Integration Validation
+
+The existing S3 backend was configured to assume the dedicated
+`secureops-terraform-state-role` for remote state access.
+
+The AWS provider continued using the existing `secureops-lab`
+credentials for infrastructure inspection.
+
+Validation performed:
+
+- `terraform fmt backend.tf` — passed.
+- `terraform validate` — passed.
+- `terraform init -reconfigure` — successfully initialized the S3 backend.
+- `terraform state list` — retrieved 25 existing state addresses.
+- `terraform plan -detailed-exitcode` — reported no infrastructure changes.
+- S3 lockfile check — no current `.tflock` object remained after planning.
+
+The backend role has restricted S3 state and lockfile permissions.
+It does not have EC2 permissions.
+
+The validation demonstrated state access and planning using
+separate backend and provider identities. No Terraform apply
+was performed using the restricted state-access role.
