@@ -1,0 +1,41 @@
+name: Container Supply Chain Security
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aws/03-container-security/**'
+      - '.github/workflows/container-security.yml'
+  pull_request:
+    paths:
+      - 'aws/03-container-security/**'
+      - '.github/workflows/container-security.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container-security:
+    name: Build and Scan Container
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build container image
+        run: |
+          docker build --pull \
+            -t secureops-lab:${{ github.sha }} \
+            aws/03-container-security
+
+      - name: Scan container vulnerabilities with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: secureops-lab:${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: table
