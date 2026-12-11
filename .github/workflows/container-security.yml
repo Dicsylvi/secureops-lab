@@ -39,3 +39,13 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           format: table
+
+      - name: Generate CycloneDX SBOM with Syft
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: secureops-lab:${{ github.sha }}
+          format: cyclonedx-json
+          artifact-name: secureops-lab-sbom.cdx.json
+          upload-artifact: 'true'
+          upload-artifact-retention: '7'
+          dependency-snapshot: 'false'
