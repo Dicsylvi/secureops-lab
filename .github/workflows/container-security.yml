@@ -1,3 +1,4 @@
+
 name: Container Supply Chain Security
 
 on:
@@ -49,3 +50,77 @@ jobs:
           upload-artifact: 'true'
           upload-artifact-retention: '7'
           dependency-snapshot: 'false'
+
+      - name: Export validated container image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker save \
+            secureops-lab:${{ github.sha }} \
+            -o "${RUNNER_TEMP}/secureops-lab-image.tar"
+
+          cd "${RUNNER_TEMP}"
+          sha256sum secureops-lab-image.tar > secureops-lab-image.tar.sha256
+
+      - name: Upload validated container image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: secureops-approved-image
+          path: |
+            ${{ runner.temp }}/secureops-lab-image.tar
+            ${{ runner.temp }}/secureops-lab-image.tar.sha256
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish-ecr:
+    name: Publish Approved Image to ECR
+    needs: container-security
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download validated container image
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: secureops-approved-image
+          path: ${{ runner.temp }}/approved-image
+
+      - name: Verify downloaded image integrity
+        run: |
+          cd "${RUNNER_TEMP}/approved-image"
+          sha256sum --check secureops-lab-image.tar.sha256
+
+      - name: Load validated container image
+        run: |
+          docker load -i "${RUNNER_TEMP}/approved-image/secureops-lab-image.tar"
+
+          docker image inspect \
+            secureops-lab:${{ github.sha }} \
+            --format '{{.Id}}'
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::330986845167:role/secureops-github-ecr-publisher
+          aws-region: us-east-2
+          role-session-name: SecureOpsECRPublish
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
+
+      - name: Publish approved image
+        env:
+          ECR_IMAGE: 330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab
+        run: |
+          docker tag \
+            secureops-lab:${{ github.sha }} \
+            "${ECR_IMAGE}:${{ github.sha }}"
+
+          docker push "${ECR_IMAGE}:${{ github.sha }}"
+
+          echo "Published image: ${ECR_IMAGE}:${{ github.sha }}"
