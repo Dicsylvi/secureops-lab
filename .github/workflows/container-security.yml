@@ -123,4 +123,43 @@ jobs:
 
           docker push "${ECR_IMAGE}:${{ github.sha }}"
 
-          echo "Published image: ${ECR_IMAGE}:${{ github.sha }}"
+          echo "Published image: ${ECR_IMAGE}:${{ github.sha }}"- name: Install Cosign
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Resolve published ECR image digest
+        env:
+          ECR_IMAGE: 330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab
+        run: |
+          DIGEST=$(aws ecr batch-get-image \
+            --repository-name secureops-lab \
+            --image-ids "imageTag=${GITHUB_SHA}" \
+            --region us-east-2 \
+            --query 'images[0].imageId.imageDigest' \
+            --output text)
+
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Failed to resolve the published image digest"
+            exit 1
+          fi
+
+          echo "SIGNED_IMAGE=${ECR_IMAGE}@${DIGEST}" >> "$GITHUB_ENV"
+          echo "Resolved image digest: ${DIGEST}"
+
+      - name: Sign and verify image with Cosign
+        env:
+          ECR_IMAGE: 330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab
+        run: |
+          cosign sign --yes "$SIGNED_IMAGE"
+
+          cosign verify "$SIGNED_IMAGE" \
+            --certificate-identity \
+              "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/container-security.yml@refs/heads/main" \
+            --certificate-oidc-issuer \
+              "https://token.actions.githubusercontent.com"
