@@ -45,8 +45,9 @@ flowchart TB
 - GitHub Actions Terraform checks, Trivy IaC scanning with a HIGH/CRITICAL gate, and OIDC-authenticated live security-group validation.
 - VPC Flow Logs delivered to CloudWatch with seven-day retention; delivery was confirmed, **but an explicit packet-level `REJECT` record was not demonstrated**.
 - Encrypted, versioned S3 remote Terraform state with native lockfile support; migration and no-change plan verified.
-- Scoped Terraform state IAM role, tested through AWS API access/denial checks and lockfile operations; **Terraform has not yet been executed under this role**.
+- Scoped Terraform state IAM role with AWS API access/denial tests, lockfile validation, successful Terraform backend initialization, remote-state reads, and a no-change plan.
 - Region/AZ variables, provider-derived Flow Logs ARN Region, standard credential-chain backend authentication, and SHA-pinned GitHub Actions.
+- Container supply-chain pipeline with Docker, Trivy HIGH/CRITICAL vulnerability enforcement, Syft CycloneDX SBOMs, GitHub OIDC authentication, private ECR publishing, and Cosign keyless signing and signature verification.
 
 ## Lab reports
 
@@ -65,6 +66,7 @@ flowchart TB
 | 11 | [Remote state migration](docs/lab-11-remote-state.md) | ✅ Verified | State migration, backup integrity, locking, backend portability |
 | 12 | [GitHub OIDC validation](docs/lab-12-github-oidc.md) | ✅ Verified | OIDC federation, short-lived credentials, CI/CD supply-chain controls |
 | 13 | [State access IAM](docs/lab-13-state-access-iam.md) | ⚠️ Verified with limitations | IAM least privilege, STS role assumption, access-denial testing |
+| 14 | [Container supply-chain security](docs/lab-14-container-supply-chain.md) | ✅ Verified | Trivy image scanning, Syft SBOM, GitHub OIDC, ECR, Cosign signing and verification |
 
 **CI evidence:** GitHub Actions Terraform Validation [run #11](https://github.com/Dicsylvi/secureops-lab/actions/runs/48657175670) passed both AWS Foundations and Live AWS Security Groups checks for commit `1344761`.
 
