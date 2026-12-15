@@ -72,6 +72,7 @@ jobs:
           exit-code: '1'
 
   live-security-validation:
+    environment: aws-validate
     name: Validate Live AWS Security Groups
     runs-on: ubuntu-latest
 

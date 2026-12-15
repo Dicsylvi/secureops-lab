@@ -74,6 +74,7 @@ jobs:
           compression-level: 0
 
   publish-ecr:
+    environment: ecr-publish
     name: Publish Approved Image to ECR
     needs: container-security
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
