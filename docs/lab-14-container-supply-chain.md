@@ -63,8 +63,10 @@ Repository controls:
 - AES-256 encryption at rest.
 - Lifecycle policy configured to expire images exceeding a count of five.
 
-A dedicated GitHub OIDC role, `secureops-github-ecr-publisher`, restricts
-AWS authentication to the authorized repository identity and `main` branch.
+The dedicated GitHub OIDC role, `secureops-github-ecr-publisher`,
+restricts AWS authentication to the repository's immutable identity and
+the `ecr-publish` environment. GitHub environment deployment restrictions
+permit only `main`.
 
 The role has repository-scoped ECR image publishing and retrieval permissions,
 plus `ecr:GetAuthorizationToken`.
@@ -92,6 +94,43 @@ Independent verification from macOS confirmed:
 - Signing certificate validation against trusted certificate authorities.
 - Successful verification using the expected GitHub workflow identity
   and GitHub Actions OIDC issuer.
+
+## Protected Publishing Environment — December 15, 2026
+
+Updated the `publish-ecr` job to use the `ecr-publish` environment.
+Publishing is restricted to pushes on `main`.
+
+The publisher IAM trust policy now requires:
+
+- Audience: `sts.amazonaws.com`.
+- Immutable repository identity: `Dicsylvi@54989478/secureops-lab@1479497800`.
+- Subject: `repo:Dicsylvi@54989478/secureops-lab@1479497800:environment:ecr-publish`.
+
+IAM Access Analyzer returned zero errors, one warning, and one suggestion.
+No wildcard subjects are configured.
+
+The updated IAM trust policy was verified using `aws iam get-role`.
+
+The December 15, 2026 GitHub Actions run passed:
+
+- Container build and security scanning.
+- AWS authentication through GitHub OIDC.
+- Amazon ECR publishing.
+- Cosign keyless image signing.
+- Cosign signature verification.
+
+Published image tag:
+
+`f2f1619f1a0701e710efb4c84bd9435828bc96e2`
+
+Verified image digest:
+
+`sha256:0984daec7ee7d5e749615d3d4dfb016861a9ebbd0306213153af554743cdccbf`
+
+Cosign verified the signature claims, transparency-log evidence,
+and signing certificate.
+
+Deployment-time admission enforcement remains planned.
 
 ## Limitations and Follow-up
 

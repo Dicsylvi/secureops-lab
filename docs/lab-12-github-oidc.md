@@ -8,7 +8,8 @@ Implemented GitHub Actions authentication to AWS using OpenID Connect (OIDC) and
 
 - Registered GitHub Actions as an AWS IAM OIDC identity provider.
 
-- Restricted role assumption to the SecureOps Lab repository's verified immutable identity and the `main` branch.
+- Restricted role assumption to the repository's immutable GitHub identity and the `aws-validate` environment.
+- Configured GitHub environment deployment restrictions to permit only the `main` branch.
 
 - Restricted the OIDC token audience to `sts.amazonaws.com`.
 
@@ -52,6 +53,30 @@ SHAs, including checkout, Terraform setup, Trivy, and AWS credentials.
 Local validation confirmed all six references use SHA pinning.
 GitHub Actions Terraform Validation run **#11** passed both jobs on commit `1344761` after the SHA-pinning changes (AWS Foundations: 33s; live security groups: 11s).
 
+### Protected Environment Hardening — December 15, 2026
+
+Updated the `live-security-validation` job to use the `aws-validate`
+environment. GitHub environment restrictions permit only `main`.
+
+The validator IAM trust policy now requires:
+
+- Audience: `sts.amazonaws.com`.
+- Immutable repository identity: `Dicsylvi@54989478/secureops-lab@1479497800`.
+- Subject: `repo:Dicsylvi@54989478/secureops-lab@1479497800:environment:aws-validate`.
+
+IAM Access Analyzer returned zero errors, one warning, and one suggestion.
+No wildcard subjects are configured.
+
+The updated IAM policy was deployed and verified using `aws iam get-role`.
+
+GitHub Actions successfully authenticated through OIDC.
+
+AWS STS confirmed:
+
+`arn:aws:sts::330986845167:assumed-role/secureops-github-ci-sg-validator/SecureOpsGitHubCI`
+
+The live security-group validation also passed.
+
 ### Remaining Improvements
 
 - Separate least-privilege Terraform state-access role: **subsequently implemented and API-tested** (see Lab 13).
@@ -60,7 +85,7 @@ GitHub Actions Terraform Validation run **#11** passed both jobs on commit `1344
 
 - Add automated negative tests to the CI pipeline.
 
-- Assess protection of the `main` branch and deployment workflow governance.
+- Assess repository branch protection, required status checks, and administrator bypass controls. GitHub environment deployment restrictions for `main` have been verified.
 
 ### Troubleshooting and Remediation
 
