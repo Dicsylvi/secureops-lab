@@ -1,0 +1,48 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedImageValidatingPolicy
+metadata:
+  name: verify-signed-ecr-image
+  namespace: secureops-test
+spec:
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 30
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab:*"
+    - glob: "330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab@sha256:*"
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: true
+    required: true
+  credentials:
+    secrets:
+      - secureops-ecr-readonly
+  attestors:
+    - name: github
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/Dicsylvi/secureops-lab/.github/workflows/container-security.yml@refs/heads/main
+        ctlog:
+          url: https://rekor.sigstore.dev
+  variables:
+    - name: allImages
+      expression: >-
+        images.?containers.orValue([]) +
+        images.?initContainers.orValue([]) +
+        images.?ephemeralContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.allImages.map(image,
+          verifyImageSignatures(image, [attestors.github])
+        ).all(count, count > 0)
+      message: "SecureOps ECR images must have a valid signature from the trusted GitHub Actions workflow."

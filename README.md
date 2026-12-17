@@ -67,6 +67,7 @@ flowchart TB
 | 12 | [GitHub OIDC validation](docs/lab-12-github-oidc.md) | ✅ Verified | OIDC federation, short-lived credentials, CI/CD supply-chain controls |
 | 13 | [State access IAM](docs/lab-13-state-access-iam.md) | ⚠️ Verified with limitations | IAM least privilege, STS role assumption, access-denial testing |
 | 14 | [Container supply-chain security](docs/lab-14-container-supply-chain.md) | ✅ Verified | Trivy image scanning, Syft SBOM, GitHub OIDC, ECR, Cosign signing and verification |
+| 15 | [Kubernetes admission and image security](docs/lab-15-kubernetes-security.md) | ⚠️ Verified with limitations | Kyverno, non-root enforcement, restricted ECR access, Cosign signature validation |
 
 **CI evidence:** GitHub Actions Terraform Validation [run #11](https://github.com/Dicsylvi/secureops-lab/actions/runs/48657175670) passed both AWS Foundations and Live AWS Security Groups checks for commit `1344761`.
 
