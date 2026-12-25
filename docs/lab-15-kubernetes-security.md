@@ -226,3 +226,28 @@ for subsequent private-registry verification tests.
 The tested image-verification policy applies only to matching
 SecureOps Lab ECR image references. Other registries and images
 are outside this policy's verified enforcement scope.
+
+## Hardening validation and reproducibility (December 2026)
+
+Additional tests confirmed the following for the `secureops-test` namespace:
+
+- The namespaced `allow-secureops-ecr-only` policy denied `docker.io/library/alpine:3.22` and the similarly named `secureops-lab-evil:latest` repository during server-side Pod admission testing.
+- `verify-signed-ecr-image` denied a signed image referenced only by tag, reporting that the image did not have a digest.
+- A distinct unsigned image was published to the approved ECR repository under tag `lab15-unsigned-3e0e9615`. The image digest was `sha256:0d206718366e8707a4c628d92f9efd51e4f5b81d75c9dbb4c23cbe655148bc9f`. Kyverno denied admission with `no signatures found`. The test image was subsequently deleted.
+- The temporary IAM publisher role and inline policy were destroyed with Terraform; AWS IAM returned `NoSuchEntity` when queried for the role. Temporary ECR registry credentials were deleted from Kubernetes and the Docker registry login was removed.
+- Kubernetes Pod Security Admission `restricted:v1.37` denied a privileged Pod in `secureops-test`.
+- A `kubectl debug --profile=sysadmin` ephemeral-container update was denied by Pod Security Admission in the isolated `secureops-psa-test` namespace with the same Restricted enforcement settings. That namespace was deleted. This was not a direct ephemeral-container test in `secureops-test`.
+
+### Reproducible configuration
+
+- `terraform/main.tf` declares the Kubernetes v1.37.0 kind node image by its observed digest.
+- `scripts/install-kyverno.sh` records Kyverno chart `3.10.0`, release `kyverno` in namespace `kyverno`, and chart default values. The script is for installation or recreation and is not run automatically as part of validation.
+- `kubernetes/namespace-secureops-test.yaml` declares Pod Security Admission `enforce`, `audit`, and `warn` levels as `restricted`, with each version pinned to `v1.37`.
+- The IAM Terraform provider uses `var.aws_region` and optional `var.aws_profile`; a null profile uses the standard AWS credential chain. The region defaults to `us-east-2`.
+
+### Remaining limits
+
+- The ECR-only rule's observed denials cover ordinary Pod creation. Independent Kyverno enforcement of `pods/ephemeralcontainers` and init-container bypass tests remain unverified. PSA provides separate privilege restrictions, not image registry restrictions.
+- The signature policy still needs a valid, temporary private ECR registry Secret for successful matching admissions. The Secret was removed after tests; policy readiness alone is insufficient to establish registry access.
+- Adding `node_image` to the Terraform resource is a configuration change only until the Terraform plan is reviewed. No cluster replacement is authorized by this report.
+- Files record the installation configuration and test results; they do not substitute for automated CI admission tests.

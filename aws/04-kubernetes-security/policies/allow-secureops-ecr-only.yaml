@@ -1,0 +1,30 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedValidatingPolicy
+metadata:
+  name: allow-secureops-ecr-only
+  namespace: secureops-test
+spec:
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        (
+          object.spec.containers +
+          object.spec.?initContainers.orValue([]) +
+          object.spec.?ephemeralContainers.orValue([])
+        ).all(container,
+          container.image.startsWith(
+            "330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab:"
+          ) ||
+          container.image.startsWith(
+            "330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab@sha256:"
+          )
+        )
+      message: "Only images from the approved SecureOps ECR repository are permitted."
