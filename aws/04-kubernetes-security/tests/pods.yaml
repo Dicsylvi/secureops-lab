@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: privileged-pod
+  namespace: secureops-test
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: 330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab@sha256:0984daec7ee7d5e749615d3d4dfb016861a9ebbd0306213153af554743cdccbf
+      command: ["sh", "-c", "sleep 60"]
+      securityContext:
+        privileged: true
+        runAsUser: 100
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: root-pod
+  namespace: secureops-test
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: false
+  containers:
+    - name: app
+      image: 330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab@sha256:0984daec7ee7d5e749615d3d4dfb016861a9ebbd0306213153af554743cdccbf
+      command: ["sh", "-c", "sleep 60"]
+      securityContext:
+        privileged: false
+        runAsUser: 0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: alpine-pod
+  namespace: secureops-test
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: docker.io/library/alpine:3.22
+      command: ["sh", "-c", "sleep 60"]
+      securityContext:
+        privileged: false
+        runAsUser: 100
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: approved-ecr-pod
+  namespace: secureops-test
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: 330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab@sha256:0984daec7ee7d5e749615d3d4dfb016861a9ebbd0306213153af554743cdccbf
+      command: ["sh", "-c", "sleep 60"]
+      securityContext:
+        privileged: false
+        runAsUser: 100
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: spoofed-ecr-pod
+  namespace: secureops-test
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: 330986845167.dkr.ecr.us-east-2.amazonaws.com/secureops-lab-evil:latest
+      command: ["sh", "-c", "sleep 60"]
+      securityContext:
+        privileged: false
+        runAsUser: 100

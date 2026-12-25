@@ -59,7 +59,14 @@ flowchart TB
 - Kubernetes Pod Security Admission `restricted:v1.37`: privileged Pod denied in `secureops-test`; privileged `kubectl debug` ephemeral-container update denied in an isolated PSA test namespace.
 - IAM and Kubernetes RBAC: repository-scoped ECR reader permission tests, Secret-specific access tests, and removal of temporary ECR publishing credentials/resources after negative testing.
 
-**Scope and limitations:** Lab 15 enforcement is namespaced. The Kyverno registry allowlist was tested on ordinary Pod creation; its enforcement of the separate `pods/ephemeralcontainers` subresource remains unverified. PSA independently denied a privileged ephemeral container in an isolated namespace. Private ECR signature checks need renewed temporary registry credentials. The pinned kind node image is used for creation; Terraform intentionally ignores changes to the image on existing clusters. GitHub Actions checks shown above do not constitute automated Lab 15 admission testing.
+**Scope and limitations:**
+
+- Lab 15 policies apply to `secureops-test`. The Kyverno registry allowlist was tested on Pod creation, not the separate `pods/ephemeralcontainers` subresource.
+- Pod Security Admission denied a privileged ephemeral container in an isolated test namespace. PSA does not enforce image registry restrictions.
+- Private ECR signature checks require temporary registry credentials. The test Secret was removed after validation.
+- The pinned kind node image applies to new clusters; `ignore_changes` prevents replacement of the current cluster. GitHub Actions did not previously run Lab 15 admission tests. The new offline policy suite is pending CI verification.
+
+- Lab 15 CI checks prepared: both Terraform configurations passed local formatting and validation checks; Kyverno CLI v1.20.0 passed 15/15 offline policy assertions. Trivy CI results and passing GitHub Actions evidence are pending.
 
 ## Lab reports
 

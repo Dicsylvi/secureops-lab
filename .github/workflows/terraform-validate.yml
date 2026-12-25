@@ -71,6 +71,75 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
 
+  validate-kubernetes-terraform:
+    name: Validate Lab 15 Terraform
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - aws/04-kubernetes-security/terraform
+          - aws/04-kubernetes-security/iam/terraform
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.2"
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+      - name: Initialize without configuring the backend
+        run: terraform init -backend=false -input=false
+      - name: Validate configuration
+        run: terraform validate -no-color
+
+  scan-kubernetes-config:
+    name: Scan Lab 15 IaC and Kubernetes YAML
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Trivy config scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: aws/04-kubernetes-security
+          scanners: misconfig
+          skip-dirs: aws/04-kubernetes-security/tests
+          format: table
+          severity: LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: '0'
+
+  test-kubernetes-policies:
+    name: Test Lab 15 CEL policies offline
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Kyverno CLI policy tests
+        run: |
+          docker run --rm \
+            --volume "$PWD:/work:ro" \
+            --workdir /work \
+            ghcr.io/kyverno/kyverno-cli@sha256:bd2b8b7c9d550ecf04e0bacaf351adce2f82ce67fd3f291075edcee7f8ab4ab4 \
+            test aws/04-kubernetes-security/tests --require-tests
+
   live-security-validation:
     environment: aws-validate
     name: Validate Live AWS Security Groups

@@ -249,5 +249,19 @@ Additional tests confirmed the following for the `secureops-test` namespace:
 
 - The ECR-only rule's observed denials cover ordinary Pod creation. Independent Kyverno enforcement of `pods/ephemeralcontainers` and init-container bypass tests remain unverified. PSA provides separate privilege restrictions, not image registry restrictions.
 - The signature policy still needs a valid, temporary private ECR registry Secret for successful matching admissions. The Secret was removed after tests; policy readiness alone is insufficient to establish registry access.
-- Adding `node_image` to the Terraform resource is a configuration change only until the Terraform plan is reviewed. No cluster replacement is authorized by this report.
+- Adding `node_image` affects new clusters only; `ignore_changes` prevents replacing the existing cluster.
 - Files record the installation configuration and test results; they do not substitute for automated CI admission tests.
+
+### Offline policy tests in GitHub Actions
+
+The CI workflow checks both Lab 15 Terraform directories with `fmt -check`, `init -backend=false` and `validate`. Trivy scans the Lab 15 Terraform and Kubernetes configuration; intentionally noncompliant Pod fixtures are excluded from that scan.
+
+`kyverno test` runs the three namespaced CEL validating policies against Pod fixtures covering privileged execution, root execution, an external registry, a similarly named ECR repository and an approved ECR reference. The fixture tests are offline and do not check whether the approved image is signed or accessible. The signature policy still requires separate registry-backed admission testing.
+
+These checks must pass in GitHub Actions before they are recorded as CI-verified evidence.
+
+## Local CI validation
+
+- Both Terraform configurations passed `terraform fmt -check -recursive` and `terraform validate -no-color`.
+- Kyverno CLI v1.20.0 passed 15/15 offline assertions across the three CEL validating policies and five Pod fixtures.
+- Offline tests do not verify Cosign signatures. Trivy CI results and GitHub Actions execution remain pending.

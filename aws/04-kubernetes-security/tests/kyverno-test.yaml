@@ -1,0 +1,101 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: secureops-lab15-pod-admission
+policies:
+  - ../policies/disallow-privileged.yaml
+  - ../policies/require-non-root.yaml
+  - ../policies/allow-secureops-ecr-only.yaml
+resources:
+  - pods.yaml
+results:
+  - isValidatingPolicy: true
+    policy: secureops-test/disallow-privileged-containers
+    kind: Pod
+    resources:
+      - privileged-pod
+    result: fail
+  - isValidatingPolicy: true
+    policy: secureops-test/disallow-privileged-containers
+    kind: Pod
+    resources:
+      - root-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/disallow-privileged-containers
+    kind: Pod
+    resources:
+      - alpine-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/disallow-privileged-containers
+    kind: Pod
+    resources:
+      - approved-ecr-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/disallow-privileged-containers
+    kind: Pod
+    resources:
+      - spoofed-ecr-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/require-non-root
+    kind: Pod
+    resources:
+      - privileged-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/require-non-root
+    kind: Pod
+    resources:
+      - root-pod
+    result: fail
+  - isValidatingPolicy: true
+    policy: secureops-test/require-non-root
+    kind: Pod
+    resources:
+      - alpine-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/require-non-root
+    kind: Pod
+    resources:
+      - approved-ecr-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/require-non-root
+    kind: Pod
+    resources:
+      - spoofed-ecr-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/allow-secureops-ecr-only
+    kind: Pod
+    resources:
+      - privileged-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/allow-secureops-ecr-only
+    kind: Pod
+    resources:
+      - root-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/allow-secureops-ecr-only
+    kind: Pod
+    resources:
+      - alpine-pod
+    result: fail
+  - isValidatingPolicy: true
+    policy: secureops-test/allow-secureops-ecr-only
+    kind: Pod
+    resources:
+      - approved-ecr-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: secureops-test/allow-secureops-ecr-only
+    kind: Pod
+    resources:
+      - spoofed-ecr-pod
+    result: fail
