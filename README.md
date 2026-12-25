@@ -66,7 +66,7 @@ flowchart TB
 - Private ECR signature checks require temporary registry credentials. The test Secret was removed after validation.
 - The pinned kind node image applies to new clusters; `ignore_changes` prevents replacement of the current cluster. GitHub Actions did not previously run Lab 15 admission tests. The new offline policy suite is pending CI verification.
 
-- Lab 15 CI checks prepared: both Terraform configurations passed local formatting and validation checks; Kyverno CLI v1.20.0 passed 15/15 offline policy assertions. Trivy CI results and passing GitHub Actions evidence are pending.
+- Lab 15 CI: GitHub Actions Terraform Validation workflow #27 passed on commit `aa81dd3` (`main`). Both Lab 15 Terraform validation jobs and the Kyverno offline policy test job passed. The local Kyverno suite passed 15/15 assertions. Trivy configuration scanning completed in reporting mode (`exit-code: 0`); findings have not yet been reviewed.
 
 ## Lab reports
 
