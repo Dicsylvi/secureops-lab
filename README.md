@@ -8,46 +8,58 @@ AWS-first cloud infrastructure and DevSecOps portfolio using Terraform, AWS, Git
 
 ```mermaid
 flowchart TB
+    subgraph GHA["GitHub Actions"]
+        IAC["Terraform validation and Trivy IaC scan"]
+        LIVE["OIDC: read-only security group validation"]
+        BUILD["Container build, Trivy gate and Syft SBOM"]
+        PUBLISH["OIDC: ECR publish and Cosign keyless signing"]
+        BUILD --> PUBLISH
+    end
+
     subgraph AWS["AWS — us-east-2"]
         VPC["Terraform-managed VPC"]
-        PUB["Public subnets — 2 AZs"]
-        PRIV["Private subnets — 2 AZs; no NAT"]
-        APP["Application security group"]
-        DB["Database security group"]
-        ISO["Isolated security group"]
-        FLOW["VPC Flow Logs"]
-        CW["CloudWatch Logs — 7-day retention"]
-        VPC --> PUB
-        VPC --> PRIV
-        VPC --> APP
-        VPC --> DB
-        VPC --> ISO
-        APP -->|"TCP 5432 only"| DB
-        VPC --> FLOW --> CW
+        SUBNETS["Public and isolated private subnets — 2 AZs"]
+        SG["Application, database and isolated security groups"]
+        LOGS["VPC Flow Logs to CloudWatch — 7-day retention"]
+        STATE["Versioned, encrypted S3 Terraform state and lockfile"]
+        STATE_ROLE["Scoped Terraform state-access IAM role"]
+        ECR["Private ECR — immutable tags, signed image"]
+        VPC --> SUBNETS
+        VPC --> SG
+        VPC --> LOGS
+        STATE_ROLE --> STATE
     end
-    subgraph CI["GitHub Actions"]
-        STATIC["Terraform validation + Trivy IaC scan"]
-        OIDC["GitHub OIDC federation"]
-        ROLE["Read-only AWS security group validator role"]
-        OIDC --> ROLE
+
+    subgraph LOCAL["Local kind Kubernetes cluster — not EKS"]
+        NS["secureops-test: PSA restricted v1.37"]
+        ALLOW["Kyverno ECR-only image allowlist"]
+        VERIFY["Kyverno Cosign signer and digest verification"]
+        RBAC["Namespaced Secret-specific RBAC"]
+        NS --> ALLOW --> VERIFY
+        RBAC -.-> VERIFY
     end
-    ROLE -.->|"DescribeSecurityGroups / DescribeSecurityGroupRules"| APP
-    ROLE -.-> DB
-    ROLE -.-> ISO
+
+    IAC -.-> VPC
+    LIVE -.-> SG
+    PUBLISH --> ECR
+    ECR -.->|"Verified by digest with temporary read-only registry credentials"| VERIFY
 ```
 
-*The security groups are policy controls, not running application/database workloads. A temporary EC2 instance was used for a Flow Logs test and removed.*
+*Architecture shows implemented components, not a continuous deployment path to Kubernetes. The app/database security groups are network controls, not running workloads. The kind cluster is local; ECR verification required a temporary Secret, which was removed after testing. An EC2 instance used for a Flow Logs test was removed.*
 
 ## Implemented and verified
 
-- Terraform-managed VPC, four subnets across two Availability Zones, public routing and isolated private routing.
-- Application-to-database security-group rules restricted to TCP 5432, plus a no-ingress/no-egress security group; live AWS API policy checks.
-- GitHub Actions Terraform checks, Trivy IaC scanning with a HIGH/CRITICAL gate, and OIDC-authenticated live security-group validation.
-- VPC Flow Logs delivered to CloudWatch with seven-day retention; delivery was confirmed, **but an explicit packet-level `REJECT` record was not demonstrated**.
-- Encrypted, versioned S3 remote Terraform state with native lockfile support; migration and no-change plan verified.
-- Scoped Terraform state IAM role with AWS API access/denial tests, lockfile validation, successful Terraform backend initialization, remote-state reads, and a no-change plan.
-- Region/AZ variables, provider-derived Flow Logs ARN Region, standard credential-chain backend authentication, and SHA-pinned GitHub Actions.
-- Container supply-chain pipeline with Docker, Trivy HIGH/CRITICAL vulnerability enforcement, Syft CycloneDX SBOMs, GitHub OIDC authentication, private ECR publishing, and Cosign keyless signing and signature verification.
+- Terraform-managed AWS VPC, public and isolated private subnets across two Availability Zones, security-group segmentation, and live AWS security-group validation.
+- VPC Flow Logs delivered to CloudWatch with seven-day retention. An explicit packet-level `REJECT` record was not demonstrated.
+- Encrypted and versioned S3 remote state with lockfiles; scoped state IAM access, state migration, access-denial checks and no-change plan verification.
+- GitHub Actions Terraform validation, Trivy IaC scanning, OIDC-based read-only AWS validation, and SHA-pinned actions.
+- Container pipeline with Trivy HIGH/CRITICAL enforcement, Syft CycloneDX SBOM, private immutable-tag ECR publishing via GitHub OIDC, and Cosign keyless signing/verification.
+- Local Terraform-managed kind cluster with Kyverno policies denying privileged and root Pod configurations; namespace-scoped ECR-only image allowlist and signer verification.
+- Kubernetes admission tests: signed digest accepted; unsigned digest, untrusted signer, tag reference, Docker Hub image and similarly named ECR repository denied.
+- Kubernetes Pod Security Admission `restricted:v1.37`: privileged Pod denied in `secureops-test`; privileged `kubectl debug` ephemeral-container update denied in an isolated PSA test namespace.
+- IAM and Kubernetes RBAC: repository-scoped ECR reader permission tests, Secret-specific access tests, and removal of temporary ECR publishing credentials/resources after negative testing.
+
+**Scope and limitations:** Lab 15 enforcement is namespaced. The Kyverno registry allowlist was tested on ordinary Pod creation; its enforcement of the separate `pods/ephemeralcontainers` subresource remains unverified. PSA independently denied a privileged ephemeral container in an isolated namespace. Private ECR signature checks need renewed temporary registry credentials. The pinned kind node image is used for creation; Terraform intentionally ignores changes to the image on existing clusters. GitHub Actions checks shown above do not constitute automated Lab 15 admission testing.
 
 ## Lab reports
 
@@ -67,18 +79,20 @@ flowchart TB
 | 12 | [GitHub OIDC validation](docs/lab-12-github-oidc.md) | ✅ Verified | OIDC federation, short-lived credentials, CI/CD supply-chain controls |
 | 13 | [State access IAM](docs/lab-13-state-access-iam.md) | ⚠️ Verified with limitations | IAM least privilege, STS role assumption, access-denial testing |
 | 14 | [Container supply-chain security](docs/lab-14-container-supply-chain.md) | ✅ Verified | Trivy image scanning, Syft SBOM, GitHub OIDC, ECR, Cosign signing and verification |
-| 15 | [Kubernetes admission and image security](docs/lab-15-kubernetes-security.md) | ⚠️ Verified with limitations | Kyverno, non-root enforcement, restricted ECR access, Cosign signature validation |
+| 15 | [Kubernetes admission and image security](docs/lab-15-kubernetes-security.md) | ⚠️ Verified with limitations | Kyverno ECR allowlist, signed/unsigned image admission, digest enforcement, PSA, IAM/RBAC |
 
-**CI evidence:** GitHub Actions Terraform Validation [run #11](https://github.com/Dicsylvi/secureops-lab/actions/runs/48657175670) passed both AWS Foundations and Live AWS Security Groups checks for commit `1344761`.
+**Historical AWS Foundations CI evidence (not automated Lab 15 testing):** GitHub Actions Terraform Validation [run #11](https://github.com/Dicsylvi/secureops-lab/actions/runs/48657175670) passed both AWS Foundations and Live AWS Security Groups checks for commit `1344761`.
 
 ## Repository structure
 
-- [`aws/01-foundations/`](aws/01-foundations/) — Terraform configuration, outputs and security policy validation.
-- [`aws/02-state-security/`](aws/02-state-security/) — S3 backend and IAM policy documents.
-- [`.github/workflows/`](.github/workflows/) — Terraform validation, Trivy scans and read-only AWS validation.
-- [`docs/`](docs/) — implementation details, test evidence and limitations.
+- [`aws/01-foundations/`](aws/01-foundations/) — AWS VPC, routing, security groups, Flow Logs and Terraform policy validation.
+- [`aws/02-state-security/`](aws/02-state-security/) — Terraform S3 state and IAM policy documents.
+- [`aws/03-container-security/`](aws/03-container-security/) — Dockerfile and container supply-chain configuration.
+- [`aws/04-kubernetes-security/`](aws/04-kubernetes-security/) — kind/IAM Terraform, Kyverno policies, PSA manifest, least-privilege RBAC, installation script and sanitized evidence.
+- [`.github/workflows/`](.github/workflows/) — Terraform/Trivy checks, read-only AWS validation and container build/publish security jobs.
+- [`docs/`](docs/) — lab reports, validation evidence and known limitations.
 
-Reports mask the account ID as `<ACCOUNT_ID>`; Terraform and IAM source files keep the real value, which AWS treats as an identifier, not a secret.
+Documentation masks AWS account IDs where appropriate. Source configurations contain non-secret AWS resource identifiers required for their operation.
 
 ## Next phase
 
